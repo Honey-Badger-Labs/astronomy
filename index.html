@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astronomy Through the Ages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2304040b%27/%3E%3Cpath d=%27M3 24 A13 13 0 0 1 29 24%27 fill=%27none%27 stroke=%27%23e8b563%27 stroke-width=%272%27/%3E%3Ccircle cx=%2711%27 cy=%2717%27 r=%271.4%27 fill=%27%23ece8df%27/%3E%3Ccircle cx=%2719%27 cy=%2714%27 r=%271.4%27 fill=%27%23ece8df%27/%3E%3Ccircle cx=%2716%27 cy=%2721%27 r=%271.8%27 fill=%27%237fd6ff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE   hushed and wondering: a companion volume to The Unfolding, Quantum Verse, Higher Dimensions and the Mandelbrot
+   IDEA    the night sky as an observatory's slide projector: each age's picture of the cosmos, drawn in starlight, morphing into the next
+   PICTURE a full-bleed particle field; every stage is the period's own diagram or instrument (dome, henge, epicycle, astrolabe, ellipse, prism, horn, mirror)
+   COLOUR  void #04040b, parchment ink, starlight gold; the atlas chips: rose for myth, amber for model, cyan for observed, gold for measured
+   TYPE    Cormorant Garamond for titles and the narrator's voice, IBM Plex Mono for the instrument readouts
+   LAYOUT  picture fills the screen; clock top left (year, the centre, the size of the known universe); instrument strip at the bottom; cast list slides in from the right. Dark in both themes by choice */
+:root{color-scheme:dark;--void:#04040b;--ink:#ece8df;--dim:#9693a6;--faint:#6f6c80;--line:rgba(236,232,223,.16);--gold:#e8b563;--observed:#7fd6ff;--model:#f2a55c;--myth:#e07bd0;--measured:#e8b563;
+--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.shade{text-shadow:0 0 2px rgba(4,4,11,.95),0 0 8px rgba(4,4,11,.85),0 1px 20px rgba(4,4,11,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500;font-family:var(--display);font-style:italic;font-size:17px;line-height:1}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:190px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 560px 190px at 0 0,rgba(4,4,11,.82) 0%,rgba(4,4,11,.6) 40%,rgba(4,4,11,.25) 72%,rgba(4,4,11,0) 100%)}
+.clock{position:fixed;top:40px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2;max-width:min(520px,70vw)}
+#yr{font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock .k{color:var(--faint)}
+#ctr,#sz{font-size:11.5px;color:var(--ink);opacity:.88}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:90px 16px 16px;z-index:3;background:linear-gradient(to top,rgba(4,4,11,.96) 0%,rgba(4,4,11,.9) 30%,rgba(4,4,11,.7) 58%,rgba(4,4,11,.3) 82%,rgba(4,4,11,0) 100%)}
+.inner{width:100%;max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .7s ease,filter .7s ease,transform .9s cubic-bezier(.16,1,.3,1);text-shadow:0 0 2px rgba(4,4,11,.95),0 0 10px rgba(4,4,11,.9)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(28px,4.6vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.chip.myth{color:var(--myth)}.chip.model{color:var(--model)}.chip.observed{color:var(--observed)}.chip.measured{color:var(--measured)}
+.meta{color:var(--dim);font-size:12px}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:78ch;font-family:var(--display);font-size:18.5px;line-height:1.42;color:#ddd9e6;text-wrap:pretty}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;margin-top:4px}
+.details h2{margin:0 0 2px;font:500 11px/1.4 var(--mono);color:var(--gold)}
+.details p{margin:0;color:var(--dim);font-size:11.5px}
+.drawn{margin:0;color:var(--faint);font-size:11px;font-style:italic}
+.drawn:empty{display:none}
+.ctl{display:flex;align-items:center;gap:10px}
+button{font:inherit;color:var(--ink);background:rgba(4,4,11,.4);border:1px solid var(--line);border-radius:2px;padding:0 12px;height:40px;min-width:64px;cursor:pointer;font-size:11px}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.track{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-9px;box-shadow:0 0 18px rgba(232,181,99,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(232,181,99,.7)}
+.ticks{position:relative;height:18px;font-size:10.5px;color:var(--dim)}
+.ticks i{position:absolute;top:0;font-style:normal;cursor:pointer;white-space:nowrap;transform:translateX(-9px);padding:0 2px}
+.ticks i:hover,.ticks i.on{color:var(--gold)}
+#cast{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:5;background:rgba(6,6,14,.96);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+#cast.open{transform:none}
+#cast header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px}
+#cast h2{margin:0;font:italic 500 28px/1 var(--display)}
+#cast .list{overflow:auto;padding:0 16px 24px}
+#cast h3{margin:18px 0 6px;font:500 11px var(--mono);color:var(--gold)}
+#cast a{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:2px 10px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:2px}
+#cast a:hover,#cast a.on{background:rgba(232,181,99,.1)}
+#cast a .y{color:var(--faint);font-variant-numeric:tabular-nums;grid-row:span 2}
+#cast a .t{font:italic 500 18px/1.1 var(--display)}
+#cast a .w{color:var(--dim);font-size:11px}
+#info{display:none}
+@media (min-width:1100px) and (min-height:760px){
+  .hud{background:linear-gradient(to right,rgba(4,4,11,.92) 0%,rgba(4,4,11,.8) 36%,rgba(4,4,11,.2) 54%,rgba(4,4,11,0) 62%),linear-gradient(to top,rgba(4,4,11,.85) 0,rgba(4,4,11,0) 90px);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
+  .inner{max-width:none}
+  .read{max-width:min(48vw,660px)}
+  .details{grid-template-columns:1fr;gap:8px}
+}
+.ticks i.hide{visibility:hidden}
+@media (max-width:900px){.details{grid-template-columns:1fr;gap:6px}.note{font-size:17px}}
+@media (max-width:600px){
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:27px}
+  button{min-width:50px;padding:0 8px}
+  .ctl{gap:6px;flex-wrap:wrap}
+  .track{order:-1;flex:1 0 100%}
+  .ctl button{flex:1}
+  .hud{padding-top:36px}
+  .clock{top:36px}
+  #ctr{display:none}
+  .ticks{display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}#cast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A field of starlight that redraws itself as each age's picture of the cosmos"></canvas>
+<div class="mark shade"><span><b>Astronomy Through the Ages</b></span><span id="count"></span></div>
+<div class="clock shade" aria-live="polite">
+  <span id="yr"></span>
+  <span id="ctr"></span>
+  <span id="sz"></span>
+</div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title">A veil with holes in it</h1><span class="chip myth" id="chip">Myth</span></div>
+      <div class="meta row" id="meta"></div>
+      <p class="note" id="note">For most of our time on Earth, the sky was a ceiling.</p>
+      <div class="details">
+        <div><h2>Who</h2><p id="who"></p></div>
+        <div><h2>The instrument</h2><p id="inst"></p></div>
+        <div><h2>What changed</h2><p id="shift"></p></div>
+      </div>
+      <p class="drawn" id="drawn"></p>
+    </div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="Previous age" title="Previous (←)">←</button>
+      <button id="play" type="button" title="Play (space)">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="31" step="1" value="0" aria-label="Position in the history of astronomy">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="next" type="button" aria-label="Next age" title="Next (→)">→</button>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false">Info</button>
+      <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Cast</button>
+    </div>
+  </div>
+</div>
+
+<aside id="cast" aria-label="Figures and instruments">
+  <header><h2>The cast</h2><button id="castX" type="button" aria-label="Close the cast list">Close</button></header>
+  <div class="list" id="castList"></div>
+</aside>
+
+<script>
+{
+"use strict";
+const ERAS=[[0,"Myth and stone"],[4,"Greece"],[9,"Golden Age"],[11,"Revolution"],[14,"Telescope"],[17,"Light and distance"],[20,"Modern cosmos"],[26,"Space age"],[31,"Now"]],TICK=["Myth","Greece","Golden Age","Revolution","Telescope","Light","Modern","Space age","Now"];
+const S=[
+{id:"veil",y:"Long before writing",t:"A veil with holes in it",chip:"myth",ctr:"Here, beneath the dome",sz:"A roof of night, just out of reach",
+note:"For most of our time on Earth, the sky was a ceiling. People imagined it as a covering — a tent, a skin, a lid of stone — and the stars as pinpricks where a brighter realm shone through. Around 550 BCE the Greek thinker Anaximander still pictured the stars as holes in a misty veil, with hidden fire behind. It was a reasonable guess. It was also the first theory of the cosmos: that there is more beyond what we can see.",
+who:"Nameless watchers around ten thousand fires. Notched bones such as the Lebombo bone (about 43,000 years old) may count the days of the Moon.",inst:"The naked eye, the horizon, and memory.",shift:"The sky became a place, with a shape that could be learned.",drawn:""},
+{id:"henge",y:"c. 3200–2500 BCE",t:"Stones that keep time",chip:"measured",ctr:"The land, under a turning sky",sz:"Horizon to horizon",
+note:"At Newgrange in Ireland, around 3200 BCE, farmers built a tomb whose roof-box lets the rising Sun shine 19 metres down the passage for a few mornings around the winter solstice. At Stonehenge the great stones frame the midwinter sunset and the midsummer sunrise. These are instruments as much as monuments: calendars of stone, built by people who needed to know when the light would return.",
+who:"The builders of Newgrange, Stonehenge and the stone circle at Nabta Playa in the Sahara.",inst:"Stone alignments: the horizon as a dial, the Sun as its pointer.",shift:"The year was found to repeat. Prediction began.",drawn:"A stylised ring of stones at the solstice sunrise."},
+{id:"nut",y:"c. 2400 BCE",t:"The sky is a body",chip:"myth",ctr:"The Earth, beneath the goddess",sz:"As wide as Nut, arched over the land",
+note:"In Egypt the sky was the goddess Nut, arched over her husband Geb, the Earth. Each evening she swallowed the Sun and each dawn gave birth to it again. Many Aboriginal Australian peoples see an emu in the dark lanes of the Milky Way, whose posture marks the season for gathering eggs. The Maya kept Venus tables accurate for centuries. Myth was not the opposite of observation. It was how observations were remembered.",
+who:"Egyptian priests (the Pyramid Texts); Aboriginal Australian knowledge-holders, keepers of perhaps the oldest continuing sky lore; the Maya scribes of the Dresden Codex.",inst:"Story, song and ceremony: memory systems that carried sky knowledge across generations.",shift:"The sky was alive and meaningful, and its rhythms were bound to life on the ground.",drawn:"Nut drawn in stars; the Sun travels along her body."},
+{id:"babylon",y:"c. 1600–60 BCE",t:"The record keepers",chip:"measured",ctr:"The Earth",sz:"Wandering lights on a band of twelve signs",
+note:"On the plains of Mesopotamia, scribes pressed the sky into clay. Night after night, for centuries, they wrote down what the Moon and planets did; the Astronomical Diaries run from 652 BCE to the first century BCE. From those records came the zodiac, the 360-degree circle, and the 18-year cycle that lets you predict eclipses. They did not need to know why the sky moved. They knew how.",
+who:"Babylonian and Assyrian scribes; the Venus Tablet of Ammisaduqa; the Astronomical Diaries.",inst:"Clay tablets, the water clock and the gnomon — and counting in base 60, which still gives us 60 minutes and 360 degrees.",shift:"Astronomy became data. Patterns kept over centuries made the sky predictable.",drawn:"Planets drawn moving along a zodiac wheel; the wedges are a nod to cuneiform."},
+{id:"eclipse",y:"c. 350 BCE",t:"The shadow is round",chip:"observed",ctr:"The Earth, at the centre of nested spheres",sz:"A sphere of spheres, ending just past Saturn",
+note:"Watch a lunar eclipse and you are watching the Earth's own shadow slide across the Moon. Aristotle noticed that its edge is always curved, and only a sphere casts a round shadow from every angle. He added that travellers going south see new stars rise. Others later pointed to ships sinking hull-first over the horizon. The case was made: we live on a ball.",
+who:"Aristotle (384–322 BCE). Earlier, Pythagoreans and Parmenides had already argued that the Earth is a sphere.",inst:"The eclipse itself — the Moon as a screen for the Earth's shadow.",shift:"The Earth became a sphere at the centre of crystal spheres. That picture would last nearly 2,000 years.",drawn:""},
+{id:"aristarchus",y:"c. 270 BCE",t:"A lonely, brilliant idea",chip:"model",ctr:"The Sun — one dissenting voice",sz:"The Sun about 19 times farther than the Moon",
+note:"Aristarchus of Samos used the half-lit Moon to make a triangle with the Earth and the Sun. His measurement was rough — the Sun is about 390 times farther than the Moon, not 19 — but his conclusion stood: the Sun is enormous, far larger than the Earth. Why should the great thing circle the small one? He put the Sun at the centre. Almost no one followed him. The idea waited eighteen centuries.",
+who:"Aristarchus of Samos (c. 310–230 BCE). His sun-centred book is lost; we know of it from Archimedes' The Sand Reckoner.",inst:"Geometry and the quarter Moon: when it is exactly half lit, Earth, Moon and Sun make a right angle.",shift:"The first sun-centred cosmos. Right, and too early.",drawn:"Sizes and distances are not to scale."},
+{id:"erato",y:"c. 240 BCE",t:"Measuring the world with a stick",chip:"measured",ctr:"The Earth",sz:"An Earth about 40,000 km around",
+note:"In Syene, at noon on midsummer's day, the Sun shone straight down a well. In Alexandria, an upright stick still cast a short shadow — about 7 degrees, a fiftieth of a circle. Eratosthenes, librarian of Alexandria, reasoned that the Earth's circumference must be fifty times the distance between the two cities. His answer was close to right. With a shadow, a distance and a mind, he measured a planet.",
+who:"Eratosthenes of Cyrene (c. 276–194 BCE), chief librarian at Alexandria.",inst:"The gnomon — an upright stick — and a measured road between two cities.",shift:"The Earth had a size. The universe began to have a scale.",drawn:"The 7° angle is drawn larger so it can be seen."},
+{id:"hipparchus",y:"c. 130 BCE",t:"A catalogue of heaven",chip:"measured",ctr:"The Earth",sz:"A sphere of fixed stars, slowly wobbling",
+note:"On Rhodes, Hipparchus compared his star positions with records 150 years older and found the whole sky had shifted. The Earth's axis slowly circles, once in about 26,000 years. He catalogued around 850 stars, probably ranked them by brightness — the root of the magnitudes we still use — and developed trigonometry to do the sums. The story goes that a new star made him want to map them all, so that later watchers could tell if anything changed.",
+who:"Hipparchus of Nicaea (c. 190–120 BCE).",inst:"The armillary sphere, and the dioptra, a sighting rod for measuring angles.",shift:"The sky was not fixed after all. It changed — slowly enough that only records could reveal it.",drawn:"Celestial sphere with the ecliptic in gold and the path of the pole in blue."},
+{id:"ptolemy",y:"c. 150 CE",t:"Circles upon circles",chip:"model",ctr:"The Earth, held still",sz:"About 20,000 Earth radii to the sphere of stars",
+note:"To keep the Earth still and every motion circular, Claudius Ptolemy put each planet on a small circle, the epicycle, riding a larger one. It reproduced the strange backward loops of Mars and Jupiter, and predicted the sky well enough to rule for fourteen centuries. A lesson worth keeping: a theory can work beautifully and still be wrong about how the world is built.",
+who:"Claudius Ptolemy of Alexandria (c. 100–170 CE). Two centuries later, Hypatia of Alexandria taught and edited these texts.",inst:"The Almagest: a mathematical machine of deferents, epicycles and the equant.",shift:"Predictions became precise. The Earth-centred cosmos became doctrine.",drawn:"The trail is the planet's path as seen from Earth, loops and all."},
+{id:"astrolabe",y:"c. 800–1450 CE",t:"The House of Wisdom",chip:"measured",ctr:"The Earth",sz:"Ptolemy's spheres, measured again",
+note:"As Europe's libraries thinned, the work moved east. In Baghdad, Greek texts were translated and tested. In 964 Abd al-Rahman al-Sufi wrote the Book of Fixed Stars, with the first known description of the Andromeda galaxy — a 'little cloud'. Observatories at Maragha and Samarkand measured the year to within a minute and found flaws in Ptolemy that Copernicus would later use. Many stars still carry Arabic names: Aldebaran, Betelgeuse, Altair.",
+who:"Al-Battani (c. 858–929), al-Sufi (903–986), Nasir al-Din al-Tusi (1201–1274) at Maragha, Ulugh Beg (1394–1449) at Samarkand.",inst:"The astrolabe — a model of the sky in brass for telling time, finding the direction of prayer and surveying — and giant masonry sextants.",shift:"Ptolemy was preserved, checked against the sky, and found wanting. The tools of a revolution were sharpened.",drawn:""},
+{id:"guest",y:"1054",t:"The guest star",chip:"observed",ctr:"The Earth",sz:"Heavens that could change",
+note:"On 4 July 1054, astronomers of the Song court recorded a 'guest star' in Taurus, bright enough to see in daylight for 23 days. It was a star exploding, 6,500 light-years away. Its wreckage is still expanding: the Crab Nebula. In Aristotle's perfect, changeless heavens there was no room for such a thing. Chinese court records, kept for two thousand years, had room for everything.",
+who:"Astronomers of the Song dynasty; a painting at Chaco Canyon may show the same star seen by Ancestral Puebloans.",inst:"Imperial observatories with armillary spheres; Su Song's water-driven astronomical clock tower of 1092.",shift:"The sky could change — and someone was writing it down.",drawn:"The nebula is drawn growing; its real expansion takes centuries."},
+{id:"copernicus",y:"1543",t:"The Sun at the centre",chip:"model",ctr:"The Sun",sz:"Stars immeasurably far beyond Saturn",
+note:"Nicolaus Copernicus, a church canon in Frombork, put the Sun at the centre and set the Earth spinning and circling like any other planet. The backward loops of the planets were no longer machinery; they were our point of view, the illusion of overtaking. He held the book back for decades. The story goes that he was handed a printed copy on his deathbed in 1543. It was the first great demotion. We were no longer the centre. We were a planet.",
+who:"Nicolaus Copernicus (1473–1543), De revolutionibus orbium coelestium.",inst:"Mostly mathematics and older observations; he made relatively few of his own.",shift:"The Earth moves. Humanity's address changed for the first time.",drawn:"Orbits are not to scale."},
+{id:"tycho",y:"1572",t:"A new star",chip:"measured",ctr:"The Earth, with the planets circling the Sun",sz:"Stars just beyond Saturn — or so he thought",
+note:"In November 1572 a brilliant new star blazed in Cassiopeia. Tycho Brahe measured it again and again and found no shift at all: it lay beyond the Moon, in the supposedly changeless heavens. On his island of Hven he built the observatories of Uraniborg and Stjerneborg and, with no telescope, measured positions to about an arcminute — the best naked-eye data ever taken. He could not accept a moving Earth. His numbers would prove it anyway.",
+who:"Tycho Brahe (1546–1601), helped at times by his sister Sophie Brahe.",inst:"The great mural quadrant: a brass arc on a wall, two metres in radius.",shift:"Only precise measurement could settle what was true.",drawn:"The new star is placed near its true position by the W of Cassiopeia."},
+{id:"kepler",y:"1609",t:"The shape of an orbit",chip:"model",ctr:"The Sun",sz:"A Sun-centred system of ellipses",
+note:"Johannes Kepler inherited Tycho's numbers and spent years at war with Mars. An error of 8 arcminutes — about a quarter of the Moon's width — would not go away, and he would not ignore it. The answer: orbits are ellipses with the Sun at one focus, and a planet sweeps out equal areas in equal times, racing near the Sun and dawdling far away. For the first time, the heavens obeyed simple laws.",
+who:"Johannes Kepler (1571–1630): Astronomia Nova (1609) and Harmonices Mundi (1619).",inst:"Tycho's data, and arithmetic by hand — years of it.",shift:"Perfect circles fell. The sky was governed by laws, not ideals.",drawn:"The two shaded areas are swept in equal times."},
+{id:"galileo",y:"1610",t:"The telescope turns upward",chip:"observed",ctr:"The Sun",sz:"A Milky Way of countless stars",
+note:"In 1609 Galileo Galilei built a telescope that magnified about twenty times and pointed it up. The Moon had mountains. The Milky Way dissolved into stars too many to count. Four moons circled Jupiter — proof that not everything goes round the Earth. Later that year Venus showed phases like the Moon, possible only if it circles the Sun. Since then, every new instrument has opened a new sky.",
+who:"Galileo Galilei (1564–1642): Sidereus Nuncius (1610). Tried by the Inquisition in 1633 and confined to his house until his death.",inst:"A refracting telescope of two lenses, about 20× magnification.",shift:"We could see more than our eyes allowed.",drawn:"Jupiter's four large moons, which Galileo found in January 1610."},
+{id:"newton",y:"1687",t:"One law for the apple and the Moon",chip:"model",ctr:"The Sun — or rather, the shared centre of mass",sz:"Infinite space, scattered with suns",
+note:"Isaac Newton asked why Kepler's laws were true, and answered with one idea: every mass pulls on every other, with a force that weakens with the square of distance. Fire a cannonball fast enough from a mountaintop and it falls forever without landing. That is an orbit. The Moon is falling around the Earth; the Earth is falling around the Sun. The law that drops an apple holds the planets. Heaven and Earth were one.",
+who:"Isaac Newton (1643–1727): Principia (1687), published with the help and money of Edmond Halley.",inst:"The reflecting telescope he built in 1668, with a mirror instead of a lens — and the calculus.",shift:"The universe became a machine with knowable laws. Physics went to the stars.",drawn:"Newton's thought experiment: each path is a faster launch than the one inside it."},
+{id:"herschel",y:"1781–1785",t:"A map of the Milky Way",chip:"measured",ctr:"The Sun, near the middle of our star system",sz:"One flat disc of stars — perhaps the whole universe",
+note:"William Herschel, a musician turned telescope-maker, found the planet Uranus in 1781 and doubled the known size of the solar system. Then he counted stars in hundreds of directions and drew the first map of our galaxy: a flattened, ragged disc with the Sun near the middle. His sister Caroline Herschel found eight comets, catalogued nebulae, and became the first woman paid for scientific work in Britain.",
+who:"William Herschel (1738–1822) and Caroline Herschel (1750–1848).",inst:"Large reflecting telescopes with metal mirrors, up to the 40-foot telescope of 1789.",shift:"The Milky Way had a shape. We still seemed to be at its heart.",drawn:"After Herschel's 1785 cross-section of the Milky Way, simplified. Uranus at upper right."},
+{id:"bessel",y:"1838",t:"The first distance to a star",chip:"measured",ctr:"The Sun",sz:"The nearest stars: years of light away",
+note:"If the Earth moves, nearby stars should seem to shift against distant ones as we go round the Sun. For two thousand years no one could see it, and that was an argument for a still Earth. In 1838 Friedrich Bessel measured the shift of 61 Cygni: a third of an arcsecond, the width of a coin seen from 15 kilometres. The star was about ten light-years away. The gulf between the stars had a number, and it was staggering.",
+who:"Friedrich Bessel (1784–1846). Thomas Henderson and Friedrich Struve measured Alpha Centauri and Vega in the same years.",inst:"The heliometer, a telescope with a split lens for measuring tiny angles.",shift:"Stars are suns, unimaginably far away. The universe became vast beyond intuition.",drawn:"The shift is enlarged millions of times."},
+{id:"spectrum",y:"1814–1925",t:"Starlight carries a signature",chip:"observed",ctr:"The Sun",sz:"Stars made of the same stuff as us",
+note:"In 1814 Joseph von Fraunhofer spread sunlight through a prism and found it crossed by dark lines. In 1859 Gustav Kirchhoff and Robert Bunsen showed what they were: every element, heated in a flame, glows in its own set of colours, and absorbs those same colours when light shines through it. The Sun's lines were sodium, iron, calcium — elements found on Earth. In 1925 Cecilia Payne showed the stars are mostly hydrogen and helium. We could know what a star is made of without ever touching it.",
+who:"Joseph von Fraunhofer, Gustav Kirchhoff, Robert Bunsen, William and Margaret Huggins, Cecilia Payne-Gaposchkin (1900–1979).",inst:"The prism and the diffraction grating: the spectroscope.",shift:"In 1835 the philosopher Auguste Comte named the chemistry of the stars as something we could never know. Within 25 years we did.",drawn:"Above: the Sun's spectrum with dark lines. Below: a flame's bright lines, at the same colours. Simplified; the real spectrum has thousands."},
+{id:"leavitt",y:"1912",t:"A ruler made of light",chip:"measured",ctr:"The Sun",sz:"As far as the Magellanic Clouds",
+note:"At Harvard, women hired as 'computers' studied glass photographs of the sky for low pay. Henrietta Swan Leavitt examined variable stars in the Small Magellanic Cloud and saw that the brighter Cepheids pulse more slowly. Since those stars all lie at about the same distance, the rule was real. Time the pulse, learn the true brightness, compare it with how faint the star looks, and you have its distance. She had built a ruler for the universe.",
+who:"Henrietta Swan Leavitt (1868–1921); Annie Jump Cannon and Williamina Fleming, who classified hundreds of thousands of stars.",inst:"Glass photographic plates: the sky recorded, stored and compared.",shift:"Distances could be measured far beyond the reach of parallax.",drawn:"A Cepheid's light curve: a quick rise, a slow fade."},
+{id:"einstein",y:"1915–1919",t:"Space bends",chip:"model",ctr:"No preferred place",sz:"Space itself can curve",
+note:"Albert Einstein's general relativity replaced Newton's force with geometry: mass curves space-time, and everything, light included, follows the curves. In 1919, during a total eclipse, expeditions led by Arthur Eddington and Frank Dyson photographed stars near the Sun and found them displaced, as Einstein had predicted. Soon the equations said something stranger still: the universe itself cannot stand still.",
+who:"Albert Einstein (1879–1955); Arthur Eddington and the 1919 eclipse expeditions to Príncipe and Sobral.",inst:"Pencil and paper — then eclipse photographs to test them.",shift:"Gravity became geometry, and the universe became something that could change.",drawn:"The bending of light is exaggerated."},
+{id:"shapley",y:"1918",t:"Not the centre of the galaxy",chip:"measured",ctr:"Not us — the galaxy's distant core",sz:"A Milky Way 300,000 light-years wide (he overestimated)",
+note:"Harlow Shapley used Leavitt's ruler on globular clusters, dense balls of ancient stars, and found they crowd around a point far away in Sagittarius. That, he argued, is the centre of the galaxy, and the Sun is out in the suburbs. Today we know we are about 26,000 light-years from the centre, orbiting it once every 230 million years. The second demotion: not the centre of the planets, and not the centre of the stars either.",
+who:"Harlow Shapley (1885–1972), at Mount Wilson Observatory.",inst:"The 60-inch telescope on Mount Wilson, and Cepheid variables in globular clusters.",shift:"Our star is one of hundreds of billions, far from the middle.",drawn:"The blue point marks the Sun; gold clumps are globular clusters."},
+{id:"hubble",y:"1923–1929",t:"The universe is expanding",chip:"observed",ctr:"None: every galaxy sees the others moving away",sz:"Andromeda at about a million light-years (truly 2.5 million)",
+note:"With the 100-inch Hooker telescope, Edwin Hubble found a Cepheid in the Andromeda 'nebula' in 1923 and showed it lies far outside the Milky Way. It was a galaxy, an island universe, and there were countless more. Using redshifts measured by Vesto Slipher and Milton Humason, he found that the farther a galaxy is, the faster it recedes. Georges Lemaître had already seen what it meant: space is stretching. Run the film backwards, and everything began together.",
+who:"Edwin Hubble (1889–1953), Georges Lemaître (1894–1966), Vesto Slipher, Milton Humason.",inst:"The 100-inch Hooker telescope on Mount Wilson, the world's largest from 1917 to 1948.",shift:"The Milky Way became one galaxy among billions, in an expanding universe with a beginning.",drawn:"Farther galaxies are tinted redder, as their light is."},
+{id:"cmb",y:"1965",t:"The afterglow of creation",chip:"observed",ctr:"None",sz:"13.8 billion years old",
+note:"In 1964 Arno Penzias and Robert Wilson could not get rid of a faint hiss in their horn antenna at Bell Labs. It came from every direction, day and night. They even cleaned out the pigeon droppings. It was the cooled light of the Big Bang, released 380,000 years after the beginning and stretched by expansion into microwaves, 2.7 degrees above absolute zero. Satellites since — COBE, WMAP, Planck — have mapped its faint ripples: the seeds of every galaxy.",
+who:"Arno Penzias and Robert Wilson (1965); Ralph Alpher and Robert Herman had predicted it in 1948.",inst:"The Holmdel Horn Antenna; later the COBE, WMAP and Planck satellites.",shift:"The Big Bang became observed history, not just a theory.",drawn:"A whole-sky map in the style of Planck's; colours are differences of a few parts in 100,000."},
+{id:"pulsar",y:"1967",t:"A lighthouse in the dark",chip:"observed",ctr:"None",sz:"Stars that die as cities of pure neutrons",
+note:"Jocelyn Bell, a graduate student in Cambridge, was checking some 30 metres a day of chart paper from a radio telescope she had helped build. She noticed a bit of 'scruff': pulses every 1.337 seconds, regular as a clock. Half-jokingly labelled LGM-1, for Little Green Men, it turned out to be a neutron star — the core of a dead star, as massive as the Sun and the size of a city, spinning and sweeping a beam across the Earth.",
+who:"Jocelyn Bell Burnell (born 1943). The 1974 Nobel Prize went to her supervisor Antony Hewish and to Martin Ryle.",inst:"A radio telescope of some two thousand antennas over four and a half acres — and a pen on paper.",shift:"The radio sky showed objects stranger than anyone had imagined.",drawn:"The spin is slowed down; the trace below shows the pulses."},
+{id:"rubin",y:"1970s",t:"The missing mass",chip:"measured",ctr:"None",sz:"Mostly invisible",
+note:"Vera Rubin and Kent Ford measured how fast stars and gas orbit in spiral galaxies. The outer parts should have moved slowly, like the outer planets. They didn't. Galaxy after galaxy spun as if wrapped in a vast halo of unseen mass; Fritz Zwicky had glimpsed it in galaxy clusters in 1933. Today we think ordinary matter — everything we are made of — is about 5 percent of the universe.",
+who:"Vera Rubin (1928–2016) and Kent Ford; Fritz Zwicky (1898–1974).",inst:"An image-tube spectrograph built by Ford, used on telescopes at Kitt Peak and Lowell.",shift:"Most of the universe is something we cannot see.",drawn:"The violet halo is a representation; dark matter gives off no light."},
+{id:"paleblue",y:"1990",t:"A pale blue dot",chip:"observed",ctr:"Nowhere in particular",sz:"From six billion kilometres, the Earth is less than a pixel",
+note:"On 14 February 1990, at Carl Sagan's urging, Voyager 1 turned its camera back from beyond the orbit of Neptune, six billion kilometres away, and photographed the Earth. Our world was a fraction of a pixel, caught in a scattered ray of sunlight. Sagan wrote: ‘Look again at that dot. That's here. That's home. That's us.’ Every war and every lullaby, every person who has ever lived, all on that one small speck.",
+who:"Carl Sagan (1934–1996) and the Voyager imaging team, including Candice Hansen and Carolyn Porco.",inst:"Voyager 1's narrow-angle camera, launched in 1977.",shift:"The last centre fell away — not by argument, but by a photograph.",drawn:"After the Voyager image. The faint circle is added to help you find us."},
+{id:"exoplanet",y:"1995",t:"Other suns, other worlds",chip:"observed",ctr:"None",sz:"More planets than stars in our galaxy",
+note:"For all of history, planets around other stars were a guess. In October 1995 Michel Mayor and Didier Queloz found a giant planet circling 51 Pegasi every 4.2 days, betrayed by the faint wobble it gives its star. Since then the Kepler and TESS space telescopes have caught thousands more as they cross the faces of their stars, dimming them by a fraction of a percent. More than 6,000 are now confirmed.",
+who:"Michel Mayor and Didier Queloz (Nobel Prize 2019); Aleksander Wolszczan and Dale Frail found planets around a pulsar in 1992.",inst:"The ELODIE spectrograph; later the Kepler (2009) and TESS (2018) space telescopes.",shift:"Planets are common. 'Are we alone?' became a scientific question.",drawn:"A transit and its light curve; the dip is exaggerated."},
+{id:"deepfield",y:"1995",t:"A keyhole into deep time",chip:"observed",ctr:"None",sz:"Billions of galaxies",
+note:"Astronomers pointed the Hubble Space Telescope at a patch of sky near the Big Dipper that looked empty — one 24-millionth of the whole sky — and kept looking for ten days. Almost 3,000 galaxies appeared, some seen as they were more than ten billion years ago. Every patch of sky is like this. To look far is to look back in time.",
+who:"Robert Williams, director of the Space Telescope Science Institute, who spent his own discretionary time on the gamble.",inst:"The Hubble Space Telescope, launched in 1990, its flawed mirror corrected by astronauts in 1993.",shift:"The universe is filled with galaxies in every direction we look.",drawn:"In the spirit of the Hubble Deep Field."},
+{id:"blackhole",y:"2015–2019",t:"Hearing and seeing black holes",chip:"observed",ctr:"None",sz:"Ripples in space-time itself",
+note:"On 14 September 2015 the two LIGO detectors felt space stretch and squeeze by less than a thousandth of the width of a proton: the last moments of two black holes merging 1.3 billion years ago. A new sense was born. In 2019 the Event Horizon Telescope, a network of radio dishes as wide as the Earth, showed the shadow of the black hole in the galaxy M87: a dark heart in a ring of fire, 55 million light-years away.",
+who:"Rainer Weiss, Kip Thorne and Barry Barish (Nobel Prize 2017) with the LIGO–Virgo collaboration; the hundreds of researchers of the Event Horizon Telescope.",inst:"Laser interferometers with 4-kilometre arms; a planet-wide array of radio telescopes.",shift:"We can sense the universe through gravity itself.",drawn:"The ripples are a representation; the ring follows the 2019 image."},
+{id:"jwst",y:"2022",t:"A golden eye",chip:"observed",ctr:"None",sz:"Galaxies from within 300 million years of the Big Bang",
+note:"Thirty years after Hubble, a mirror of eighteen gold-coated hexagons unfolded 1.5 million kilometres from Earth. The James Webb Space Telescope sees in infrared, the light of the first galaxies stretched by the expansion of space. It has found galaxies shining less than 300 million years after the Big Bang, and read the air of worlds around other stars. Every generation builds a bigger eye, and every time the universe turns out richer than we imagined.",
+who:"NASA, ESA and the Canadian Space Agency; thousands of engineers and scientists.",inst:"A 6.5-metre segmented beryllium mirror, kept cold behind a sunshield the size of a tennis court.",shift:"We are seeing the cosmic dawn.",drawn:""},
+{id:"now",y:"Now",t:"The real veil",chip:"model",ctr:"Everywhere: every observer sits at the middle of their own horizon",sz:"An observable universe 93 billion light-years across",
+note:"Here is the strange ending. Look far enough in any direction and you reach a glowing wall: the afterglow of the Big Bang, the farthest light that can reach us. The universe goes on beyond it, but we cannot see through. Our ancestors imagined a veil with light shining through its holes. They were not entirely wrong. As Carl Sagan put it, ‘We are made of star-stuff’ — and we are the part of the universe that has begun to understand where it is.",
+who:"You, and everyone who ever looked up and wondered.",inst:"Every instrument above, and the oldest one: curiosity.",shift:"From the centre of a small world under a dome, to a pale blue dot among two trillion galaxies. We lost the centre, and gained the universe.",drawn:"Our observable universe, with us at the middle and the afterglow of the Big Bang at its edge."}
+];
+const META=["Prehistory · Every culture","Neolithic Ireland and Britain","Egypt · Australia · Mesoamerica","Mesopotamia","Athens","Alexandria","Alexandria","Rhodes","Alexandria","Baghdad · Maragha · Samarkand","Kaifeng, Song China","Frombork, Poland","Hven, Denmark","Prague","Padua and Florence","Cambridge","Bath and Slough, England","Königsberg","Munich · Heidelberg · Harvard","Harvard College Observatory","Berlin · Príncipe · Sobral","Mount Wilson, California","Mount Wilson, California","Holmdel, New Jersey","Cambridge, England","Washington, DC","Beyond Neptune","Haute-Provence, France","Earth orbit","Hanford · Livingston · the whole Earth","1.5 million km from Earth","Here"];
+
+/* ---------- particles ---------- */
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,DPR=1,u=1,cx=0,cy=0,tu=1,tcx=0,tcy=0,AX=1.4,AY=1.2;
+const N=innerWidth<600?2600:4600;
+const PX=new Float32Array(N),PY=new Float32Array(N),PB=new Float32Array(N),PS=new Float32Array(N),PC=new Uint8Array(N);
+const A=new Float32Array(N),B=new Float32Array(N),C=new Float32Array(N),D=new Float32Array(N),K=new Float32Array(N);
+for(let i=0;i<N;i++){A[i]=Math.random()*.9998+1e-4;B[i]=Math.random();C[i]=Math.random();D[i]=Math.random();K[i]=.03+.05*Math.random();PX[i]=(Math.random()*2-1)*2;PY[i]=(Math.random()*2-1)*1.5}
+const COLS=["#ece8df","#e8b563","#7fd6ff","#e07bd0","#f2734a","#5b8cff","#6b5fa8","#ff4a3a","#ffe36a","#6fe08a","#9a6bff","#ff9a3c"];
+const SPR=COLS.map(col=>{const s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d");const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,"#fff");gr.addColorStop(.18,col);gr.addColorStop(.45,col+"55");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,32,32);return s});
+const TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,exp=Math.exp,pow=Math.pow,abs=Math.abs,floor=Math.floor;
+const G=(a,b)=>sqrt(-2*Math.log(a))*cos(TAU*b),G2=(a,b)=>sqrt(-2*Math.log(a))*sin(TAU*b);
+const H1=(k,s)=>{const v=sin(k*127.1+s*311.7)*43758.5453;return v-floor(v)};
+const fr=v=>v-floor(v);
+let T=0;
+function set(o,x,y,b,c,s){o.x=x;o.y=y;o.b=b;o.c=c;o.s=s===undefined?1:s}
+function bg(a,b,c,d,o,dim){const tw=.7+.3*sin(T*(.4+d*2)+d*50);set(o,(a*2-1)*AX,(b*2-1)*AY,(.04+.5*pow(c,5))*tw*(dim===undefined?1:dim),c>.985?1:(c>.965?2:0),.5+c*.9)}
+function blob(o,x,y,r,a,b,br,col,s){set(o,x+G(a,b)*r,y+G2(a,b)*r,br,col,s)}
+function ring(o,x,y,r,a,b,w,br,col,s){const t=a*TAU,rr=r+(b-.5)*w;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function seg(o,x1,y1,x2,y2,s,br,col,j){set(o,x1+(x2-x1)*s+(j||0),y1+(y2-y1)*s,br,col,.9)}
+function cmbN(x,y){return sin(x*7.1+1.3)*cos(y*9.7-.4)+.6*sin(x*13.3-y*11.1+2)+.45*cos(x*23+y*19)+.3*sin(x*37-y*31+T*.05)}
+function cmbC(n){return n<-1?5:n<-.35?2:n<.35?0:n<1?11:7}
+
+/* precomputed geometry */
+const ARI=(()=>{const E=[.74,-.05],Sx=-.68,Sy=0,dx=Sx-E[0],dy=Sy-E[1],L=sqrt(dx*dx+dy*dy),al=Math.acos(.24/L),ux=dx/L,uy=dy/L,ca=cos(-al),sa=sin(-al);return{E,S:[Sx,Sy],M:[E[0]+.24*(ux*ca-uy*sa),E[1]+.24*(ux*sa+uy*ca)]}})();
+const HEX=[];for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++){const s=-q-r;if(abs(s)>2||(q===0&&r===0))continue;HEX.push([.165*sqrt(3)*(q+r/2),.165*1.5*r])}
+const CAS=[[.1,.52],[.3,.38],[.46,.56],[.63,.42],[.82,.6]];
+const SPECL=[.12,.27,.31,.43,.58,.71,.86];
+function kep(M,e){let E=M;for(let k=0;k<6;k++)E-=(E-e*sin(E)-M)/(1-e*cos(E));return E}
+const NEWQ=[.6,.75,.86,.94,1,1.1];
+
+const SH={
+veil(f,a,b,c,d,o){const VH=Math.min(1.45,AY+.5);
+ if(f<.16)return set(o,(a*2-1)*AX,-.62-b*Math.max(.1,AY-.62),.06+.05*c,4,1);
+ if(f<.2){const h=pow(c,1.4);return set(o,G(a,b)*.03*(1-h)+sin(T*7+d*30)*.012*h,-.6+h*.16,.45+.4*(1-h),h>.5?8:11,1.1)}
+ if(f<.62){const t=a*PI,r=pow(b,.3)*(1+.012*sin(t*14+T*.6));return set(o,cos(t)*r*1.15,-.62+sin(t)*r*VH,(r>.97?.2:.05)+.05*c,6,1.15)}
+ if(f<.74){const t=a*PI,r=1.03+b*b*.4;return set(o,cos(t)*r*1.15,-.62+sin(t)*r*VH,.13*(1-b)*(.7+.3*sin(t*9+T)),1,1.3)}
+ const h=floor(d*46),ht=(.06+.88*fr(h*.618034))*PI,hr=.15+.78*fr(h*.7548),hx=cos(ht)*hr*1.15,hy=-.62+sin(ht)*hr*VH,tw=.55+.45*sin(T*(.8+(h%5)*.3)+h);
+ if(c<.7)return set(o,hx+G(a,b)*.006,hy+G2(a,b)*.006,tw,c<.12?1:0,1);
+ const s=(c-.7)/.3;return set(o,hx+G(a,b)*.003,hy-s*.16,.22*(1-s)*tw,1,.9)},
+henge(f,a,b,c,d,o){const y0=.06,sx=.42,rise=fr(T*.022),sy=y0-.08+rise*.32;
+ if(f<.12){const y=y0+b*b*.7;return set(o,(a*2-1)*AX,y,.13*(1-b)*(1-abs((a*2-1)*AX-sx)/(AX*1.6)),11,1.3)}
+ if(f<.2)return set(o,(a*2-1)*AX,y0-b*(AY+y0),.035,4,1);
+ if(f<.62){const k=floor(a*30),ph=k/30*TAU+.1,sc=1-.28*sin(ph),bx=cos(ph)*.84,by=-.3+sin(ph)*.27,bb=(.14+.14*(1-sin(ph)))*(.75+.25*c);
+  if(d<.22){const ph2=(k+1)/30*TAU+.1,sc2=1-.28*sin(ph2),bx2=cos(ph2)*.84,by2=-.3+sin(ph2)*.27;return set(o,bx+(bx2-bx)*b,by+.26*sc+(by2+.26*sc2-by-.26*sc)*b+c*.025*sc,bb,0,1)}
+  return set(o,bx+(b-.5)*.055*sc,by+c*.26*sc,bb,0,1)}
+ if(f<.72){const t=a*TAU,r=sqrt(b)*.07,x=sx+cos(t)*r,y=sy+sin(t)*r;return set(o,x,y,y>y0?.85:0,8,1.1)}
+ if(f<.82){const s=c,vis=sy>y0-.03?1:.1;return set(o,sx+(-.5-sx)*s+G(a,b)*.008,sy+(-.8-sy)*s,.2*(1-s*.6)*vis,1,1)}
+ const x=(a*2-1)*AX,y=y0+b*(AY-y0);return set(o,x,y,(.04+.5*pow(c,5))*(1-rise*.6),0,.5+c*.9)},
+nut(f,a,b,c,d,o){const arch=t=>[-.92*cos(PI*t),.12+.62*sin(PI*t)];
+ if(f<.5){const t=a,p=arch(t),dx=.92*PI*sin(PI*t),dy=.62*PI*cos(PI*t),l=sqrt(dx*dx+dy*dy),w=.085*(.6+.4*sin(PI*t)),off=(b-.5)*2*w,star=c>.93;
+  return set(o,p[0]-dy/l*off,p[1]+dx/l*off,star?.8*(.7+.3*sin(T*2+d*40)):.13+.08*c,star?0:5,star?1.3:1)}
+ if(f<.6){const side=c<.5?-1:1,leg=d<.5?-.045:.045;return seg(o,side*.92+leg,.12,side*.86+leg*1.4,-.58,b,.2,5)}
+ if(f<.68){const x=(a*2-1)*.95;return set(o,x,-.62+.05*sin(x*4+1)+(b-.5)*.05+.07*exp(-((x+.3)**2)*20),.2,9,1)}
+ if(f<.76){const p=arch(fr(T*.035));return blob(o,p[0],p[1]-.02,.035,a,b,.85,8,1.1)}
+ return bg(a,b,c,d,o,.6)},
+babylon(f,a,b,c,d,o){
+ if(f<.12)return ring(o,0,0,.86,a,b,.012,.35,1);
+ if(f<.2)return ring(o,0,0,.56,a,b,.01,.25,1);
+ if(f<.27){const t=floor(a*12)/12*TAU,r=.56+b*.3;return set(o,cos(t)*r,sin(t)*r,.2,1,1)}
+ if(f<.5){const k=floor(a*12),j=floor(b*5),tc=(k+.5)/12*TAU+(fr(j*.61+k*.3)-.5)*.32,rc=.71+(fr(j*.37+k*.11)-.5)*.17,ang=H1(k,j)*TAU;
+  const uu=c*.08,vv=c<.35?(d-.5)*2*(1-c/.35)*.024:(d-.5)*.006,px=cos(tc)*rc,py=sin(tc)*rc;return set(o,px+cos(ang)*uu-sin(ang)*vv,py+sin(ang)*uu+cos(ang)*vv,.3,4,1)}
+ if(f<.62){const p=floor(a*5),sp=[.7,.22,.33,.12,.06][p],sz=[.03,.035,.016,.016,.02][p],col=[0,8,1,7,1][p],t=T*sp+p*1.3,br=p===2?.4+.6*pow(sin(T*.6),2):.85;return blob(o,cos(t)*.42,sin(t)*.42,sz,b,c,br,col,1)}
+ if(f<.74){const tier=floor(a*3);return set(o,(b-.5)*[.26,.18,.1][tier],-.16+tier*.07+c*.07,.32,4,1)}
+ return bg(a,b,c,d,o,.7)},
+eclipse(f,a,b,c,d,o){const R=.42,mx=0,my=.08,sxp=-1.25+fr(T*.03)*2.5,syp=my+.05;
+ if(f<.55){const t=a*TAU,r=sqrt(b)*R,x=mx+cos(t)*r,y=my+sin(t)*r,ds=(x-sxp)**2+(y-syp)**2,mar=.82+.18*sin(x*9+2)*cos(y*7);
+  return ds<.78*.78?set(o,x,y,.26*mar,7,1):set(o,x,y,(.45+.15*c)*mar,0,1)}
+ if(f<.66)return ring(o,sxp,syp,.78,a,b,.01,.13,4);
+ if(f<.74){const t=PI/2+(a-.5)*1.1,r=1.5;return set(o,cos(t)*r,-2.25+sin(t)*r+(b-.5)*.01,.3,5,1)}
+ return bg(a,b,c,d,o)},
+aristarchus(f,a,b,c,d,o){const{E,S,M}=ARI,R=.38;
+ if(f<.35){const t=a*TAU,r=sqrt(b)*R;return set(o,S[0]+cos(t)*r,S[1]+sin(t)*r,.22+.4*(1-r/R),c<.3?8:1,1)}
+ if(f<.4){const t=a*TAU,r=R+b*b*.25;return set(o,S[0]+cos(t)*r,S[1]+sin(t)*r,.1*(1-b),1,1.2)}
+ if(f<.45)return blob(o,E[0],E[1],.03,a,b,.8,5,1);
+ if(f<.52)return ring(o,E[0],E[1],.24,a,b,.006,.12,0);
+ if(f<.56){const t=a*TAU,r=sqrt(b)*.035,x=M[0]+cos(t)*r,y=M[1]+sin(t)*r,lit=(x-M[0])*(S[0]-M[0])+(y-M[1])*(S[1]-M[1])>0;return set(o,x,y,lit?.85:.07,0,.9)}
+ if(f<.72){const k=floor(a*3),P=[[E,S],[E,M],[M,S]][k];return seg(o,P[0][0],P[0][1],P[1][0],P[1][1],b,.2,1)}
+ return bg(a,b,c,d,o)},
+erato(f,a,b,c,d,o){const X=0,Y=-.25,R=.6,ts=PI/2,ta=PI/2+.28;
+ if(f<.2)return ring(o,X,Y,R,a,b,.008,.4,5);
+ if(f<.3){const t=a*TAU,r=sqrt(b)*R;return set(o,X+cos(t)*r,Y+sin(t)*r,.05,5,1)}
+ if(f<.58){const k=floor(a*13),x=-1.15+k*(2.3/12)+(b-.5)*.004,dx=x-X,endY=abs(dx)<R?Y+sqrt(R*R-dx*dx):-AY,s=fr(c+T*.3);return set(o,x,AY-s*(AY-endY),.08+.22*s,8,.9)}
+ if(f<.65){const t=c<.5?ts:ta,r=R+b*.14;return set(o,X+cos(t)*r,Y+sin(t)*r,.7,0,1)}
+ if(f<.69){const tipx=X+cos(ta)*(R+.14),t2=PI-Math.acos(Math.min(1,abs(tipx-X)/R)),t=ta+(t2-ta)*b;return set(o,X+cos(t)*(R+.004),Y+sin(t)*(R+.004),.6,10,1)}
+ if(f<.78){const t=c<.5?ts:ta;return seg(o,X,Y,X+cos(t)*R,Y+sin(t)*R,b,.28,1)}
+ if(f<.82){const t=ts+(ta-ts)*b;return set(o,X+cos(t)*.17,Y+sin(t)*.17,.7,1,1)}
+ if(f<.85)return blob(o,X,Y+R-.01,.012,a,b,.9,8,1);
+ return bg(a,b,c,d,o,.4)},
+hipparchus(f,a,b,c,d,o){const ry=T*.11,tl=.42,R=.8;
+ const P=(x,y,z,br,col,s)=>{const x1=x*cos(ry)+z*sin(ry),z1=-x*sin(ry)+z*cos(ry),y2=y*cos(tl)-z1*sin(tl),z2=y*sin(tl)+z1*cos(tl);set(o,x1*R,y2*R,br*(.35+.65*(z2+1)/2),col,s)};
+ const e=.409;
+ if(f<.36){if(c<.55){const lon=floor(a*7)/7*PI,t=b*TAU;return P(cos(t)*cos(lon),sin(t),cos(t)*sin(lon),.22,6,1)}const lat=[-1.05,-.52,0,.52,1.05][floor(a*5)],t=b*TAU;return P(cos(lat)*cos(t),sin(lat),cos(lat)*sin(t),lat===0?.4:.22,lat===0?2:6,1)}
+ if(f<.46){const t=a*TAU;return P(cos(t),sin(t)*sin(e),sin(t)*cos(e),.55,1,1)}
+ if(f<.5){const t=a*TAU;return P(sin(e)*cos(t),cos(e),sin(e)*sin(t),.35,2,1)}
+ if(f<.51){const t=T*.25;return P(sin(e)*cos(t)+G(a,b)*.01,cos(e),sin(e)*sin(t),1,2,1.4)}
+ if(f<.86){const z=a*2-1,ph=b*TAU,rr=sqrt(1-z*z),br=c>.96?1:c>.85?.55:.22;return P(rr*cos(ph),z,rr*sin(ph),br,c>.98?1:0,c>.96?1.8:c>.85?1.2:.8)}
+ return bg(a,b,c,d,o,.5)},
+ptolemy(f,a,b,c,d,o){const R=.56,r=.25,k=6,th=T*.16,pl=t=>[R*cos(t)+r*cos(k*t),R*sin(t)+r*sin(k*t)];
+ if(f<.05)return blob(o,0,0,.035,a,b,.8,5,1);
+ if(f<.15)return ring(o,0,0,R,a,b,.005,.15,1);
+ if(f<.25)return ring(o,R*cos(th),R*sin(th),r,a,b,.005,.3,1);
+ if(f<.28){const p=pl(th);return c<.5?seg(o,0,0,R*cos(th),R*sin(th),b,.25,1):seg(o,R*cos(th),R*sin(th),p[0],p[1],b,.25,1)}
+ if(f<.8){const s=a,p=pl(th-s*TAU*1.05);return set(o,p[0],p[1],.03+.55*pow(1-s,1.3),4,1)}
+ if(f<.82){const p=pl(th);return blob(o,p[0],p[1],.018,a,b,1,11,1.2)}
+ if(f<.9){const t=a*TAU;return set(o,cos(t)*.96,sin(t)*.96,sin(t*90)>.6?.3:.02,0,1)}
+ return bg(a,b,c,d,o,.6)},
+astrolabe(f,a,b,c,d,o){const rot=T*.08;
+ if(f<.13)return ring(o,0,0,.9,a,b,.04,.33,1);
+ if(f<.25){const k=floor(a*72),t=k/72*TAU,len=k%6===0?.08:.035,r=.87-b*len;return set(o,cos(t)*r,sin(t)*r,.4,1,.9)}
+ if(f<.37){const r=[.82,.54,.355][floor(b*3)],t=a*TAU;return set(o,cos(t)*r,sin(t)*r,.22,6,1)}
+ if(f<.45){const k=floor(b*5),cyk=.1+.07*k,r=.5-.08*k,t=a*TAU,x=cos(t)*r,y=cyk+sin(t)*r;return x*x+y*y<.81?set(o,x,y,.14,6,1):set(o,x*.8,y*.8,0,6,1)}
+ if(f<.56){const t=a*TAU,ox=cos(rot+PI/2)*.23,oy=sin(rot+PI/2)*.23,r=.58+(b-.5)*.04;return set(o,ox+cos(t)*r,oy+sin(t)*r,.34,1,1)}
+ if(f<.66){const k=floor(a*6),s=b,base=rot+k/6*TAU,ang=base+s*1.1*(k%2?1:-1),r=.15+s*.62;return set(o,cos(ang)*r,sin(ang)*r,.26,1,1)}
+ if(f<.73){const k=floor(a*12),rk=.38+.42*fr(k*.618),ak=rot+k/12*TAU+.2,s=b,w=(1-s)*.022*(c-.5)*2,bx=cos(ak),by=sin(ak),r=rk-.07+s*.07;
+  return s>.92?set(o,bx*rk+G(c,d)*.004,by*rk+G2(c,d)*.004,.95,8,1.2):set(o,bx*r-by*w,by*r+bx*w,.32,1,1)}
+ if(f<.79){const ang=-T*.05,s=b*2-1;return set(o,cos(ang)*s*.92-sin(ang)*(c-.5)*.025,sin(ang)*s*.92+cos(ang)*(c-.5)*.025,.33,0,1)}
+ if(f<.8)return blob(o,0,0,.015,a,b,.9,1,1);
+ return bg(a,b,c,d,o,.5)},
+guest(f,a,b,c,d,o){const nx=.15,ny=.08;
+ if(f<.07)return blob(o,nx,ny,.014,a,b,1,c<.5?0:8,1.5);
+ if(f<.11){const k=floor(a*4),t=k*PI/2+.3,s=b*.42;return set(o,nx+cos(t)*s,ny+sin(t)*s,.45*(1-b),0,.9)}
+ if(f<.42){const p=fr(T*.05+d),t=a*TAU,r=(.05+p*.6)*(1+.15*sin(t*7+d*3)+.04*G(b,c));return set(o,nx+cos(t)*r*1.2,ny+sin(t)*r,.42*(1-p),c<.5?4:2,1)}
+ if(f<.5)return set(o,nx+G(a,b)*.12,ny+G2(a,b)*.08,.2,2,1);
+ if(f<.53){const ST=[[-.75,-.35],[-.55,-.42],[-.6,-.25],[-.4,-.3],[-.95,.1],[-.9,-.55],[.65,.55],[.85,.4]],k=floor(a*ST.length);return blob(o,ST[k][0],ST[k][1],.008,b,c,.85,k===0?11:0,1.2)}
+ return bg(a,b,c,d,o)},
+copernicus(f,a,b,c,d,o){const RR=[.13,.2,.29,.42,.62,.86],SZ=[.012,.02,.022,.017,.045,.04],CL=[0,8,5,7,1,1];
+ if(f<.08)return blob(o,0,0,.05,a,b,.95,c<.5?8:1,1.2);
+ if(f<.5){const k=floor(a*6);return ring(o,0,0,RR[k],b,c,.004,k===2?.22:.12,k===2?5:1)}
+ if(f<.75){const k=floor(a*6),t=T*.12/pow(RR[k]/.29,1.5)+k*1.7,px=cos(t)*RR[k],py=sin(t)*RR[k];
+  if(k===2&&c>.85){const m=T*1.3;return blob(o,px+cos(m)*.045,py+sin(m)*.045,.005,b,d,.8,0,.8)}
+  if(k===5&&c>.5){const t2=d*TAU;return set(o,px+cos(t2)*.085,py+sin(t2)*.022,.45,1,.8)}
+  return blob(o,px,py,SZ[k],b,c,.9,CL[k],1)}
+ if(f<.85){const t=a*TAU;return set(o,cos(t)*(.98+b*.04),sin(t)*(.98+b*.04),.25*c,0,1)}
+ return bg(a,b,c,d,o,.6)},
+tycho(f,a,b,c,d,o){const qx=-.95,qy=-.72,R=1.15,nx=.36,ny=.76,lum=.75+.25*sin(T*.8);
+ if(f<.18){const t=a*PI/2,r=R-b*.05;return set(o,qx+cos(t)*r,qy+sin(t)*r,.35,1,1)}
+ if(f<.28){const k=floor(a*46),t=k/45*PI/2,len=k%5===0?.08:.04,r=R-.05-b*len;return set(o,qx+cos(t)*r,qy+sin(t)*r,.4,1,.9)}
+ if(f<.36)return c<.5?seg(o,qx,qy,qx+R,qy,b,.25,1):seg(o,qx,qy,qx,qy+R,b,.25,1);
+ if(f<.42){const ang=Math.atan2(ny-qy,nx-qx);return seg(o,qx,qy,qx+cos(ang)*R,qy+sin(ang)*R,b,.35,0)}
+ if(f<.47){const k=floor(a*5);return blob(o,CAS[k][0],CAS[k][1],.008,b,c,.8,0,1.2)}
+ if(f<.53)return blob(o,nx,ny,.013,a,b,lum,8,1.6);
+ if(f<.58){const k=floor(a*4),t=k*PI/2+PI/4,s=b*.3*lum;return set(o,nx+cos(t)*s,ny+sin(t)*s,.5*(1-b),8,.9)}
+ return bg(a,b,c,d,o)},
+kepler(f,a,b,c,d,o){const sa=.82,e=.6,sb=sa*.8,ox=-.15,fx=ox+sa*e,P=M=>{const E=kep(M,e);return[ox+sa*cos(E),sb*sin(E)]};
+ if(f<.25){const t=a*TAU;return set(o,ox+sa*cos(t),sb*sin(t)+(b-.5)*.006,.3,1,1)}
+ if(f<.5||f<.75){const M=(f<.5?0:PI)+(b-.5)*.75,p=P(M),s=sqrt(c);return set(o,fx+(p[0]-fx)*s,(p[1])*s,.2,f<.5?2:3,1)}
+ if(f<.82)return blob(o,fx,0,.035,a,b,1,8,1.2);
+ const p=P(T*.4);
+ if(f<.85)return blob(o,p[0],p[1],.016,a,b,1,5,1.2);
+ if(f<.9)return seg(o,fx,0,p[0],p[1],b,.3,0);
+ return bg(a,b,c,d,o)},
+galileo(f,a,b,c,d,o){
+ if(f<.36){const t=a*TAU,r=sqrt(b)*.2,x=cos(t)*r,y=sin(t)*r*.94,band=sin(y/.2*9+.5),spot=(x-.07)**2/.0016+(y+.08)**2/.0006<1;
+  return set(o,x,y,.3+.3*(1-r/.2),spot?7:band>.3?1:band<-.4?4:0,1)}
+ if(f<.44){const k=floor(a*4),R=[.34,.5,.74,1.1][k],w=[1.1,.55,.28,.12][k],t=T*w*.6+k*2,x=R*cos(t),hide=sin(t)>0&&abs(x)<.2;return blob(o,x,sin(t)*.03,.01,b,c,hide?0:.95,0,1.1)}
+ if(f<.9){const al=-.45,u2=(a*2-1)*AX*1.3,v=G(b,c)*.22*(.7+.3*sin(u2*3)),br=.06+.4*pow(d,7);return set(o,u2*cos(al)-v*sin(al),u2*sin(al)+v*cos(al),br,d>.97?2:0,.6+d*.6)}
+ if(f<.94)return ring(o,0,0,Math.min(AX,AY)*.98,a,b,.01,.1,6);
+ return bg(a,b,c,d,o)},
+newton(f,a,b,c,d,o){const ex=0,ey=-.22,R=.42,r0=.5;
+ if(f<.25){const t=a*TAU,r=sqrt(b)*R,x=ex+cos(t)*r,y=ey+sin(t)*r,land=sin(x*9+1)*cos(y*7+T*.05)>.2;return set(o,x,y,.18+(r>R*.95?.2:0),land?9:5,1)}
+ if(f<.28){const h=b;return set(o,ex+(c-.5)*.12*(1-h),ey+R+h*.08,.4,0,1)}
+ if(f<.82){const k=floor(a*6),q=NEWQ[k];let rr,pmax=TAU;
+  if(q<1){const e=1-q*q,ca=(1-r0*(1-e)/R)/e;if(ca>=-1)pmax=Math.acos(ca);rr=p=>r0*(1-e)/(1-e*cos(p))}else if(q===1)rr=()=>r0;else{const e=q*q-1;rr=p=>r0*(1+e)/(1+e*cos(p))}
+  const p=b*pmax,r=rr(p),pulse=pow(fr(p/TAU*3-T*.3),8);return set(o,ex+r*sin(p),ey+r*cos(p),.1+.5*pulse,k===4?2:1,1)}
+ if(f<.85){const p=T*.5;return blob(o,ex+r0*sin(p),ey+r0*cos(p),.01,a,b,1,0,1.2)}
+ return bg(a,b,c,d,o)},
+herschel(f,a,b,c,d,o){const rt=-.12;
+ if(f<.7){let x=a*2-1;const h=.2*pow(1-x*x,.6)+.025*sin(x*11+1);let y=(b*2-1)*h;if(x>.25){const cl=(x-.25)*.25;if(abs(y)<cl)y+=(y<0?-1:1)*cl}x*=1.05;return set(o,x*cos(rt)-y*sin(rt),x*sin(rt)+y*cos(rt),.07+.42*pow(c,4),c>.9?2:0,.7+c*.5)}
+ if(f<.72)return blob(o,-.05,.006,.012,a,b,1,2,1.3);
+ if(f<.75)return ring(o,-.05,.006,.03+fr(T*.4)*.12,a,b,.005,.4*(1-fr(T*.4)),2);
+ if(f<.8){const k=floor(a*16),t=k/16*TAU,s=b*.55;return set(o,-.05+cos(t)*s,.006+sin(t)*s*.35,.08,1,1)}
+ if(f<.82)return blob(o,.72,.62,.02,a,b,.8,2,1);
+ return bg(a,b,c,d,o)},
+bessel(f,a,b,c,d,o){const sx=0,sy=-.5,ps=T*.35,ex=sx+.55*cos(ps),ey=sy+.16*sin(ps),px=0,py=.35,fy=.9,app=(X,Y)=>X+(px-X)*(fy-Y)/(py-Y);
+ if(f<.06)return blob(o,sx,sy,.04,a,b,.95,8,1.2);
+ if(f<.2)return set(o,sx+.55*cos(a*TAU),sy+.16*sin(a*TAU)+(b-.5)*.005,.22,1,1);
+ if(f<.24)return blob(o,ex,ey,.016,a,b,1,5,1.1);
+ if(f<.27)return blob(o,px,py,.012,a,b,1,0,1.3);
+ if(f<.4){const ax=app(ex,ey);return seg(o,ex,ey,ax,fy,b,.24,2)}
+ if(f<.47)return blob(o,app(ex,ey),fy,.01,a,b,.8,2,1.2);
+ if(f<.6)return set(o,(a*2-1)*AX,fy+G(b,c)*.05,.08+.45*pow(d,5),0,.6+d*.6);
+ if(f<.66){const X=c<.5?sx+.55:sx-.55;return seg(o,X,sy,app(X,sy),fy,b,.09,1)}
+ return bg(a,b,c,d,o,.4)},
+spectrum(f,a,b,c,d,o){const col=x=>[7,11,8,9,2,5,10][Math.min(6,floor((x+1)/2*7))],near=x=>SPECL.some(l=>abs((x+1)/2-l)<.006);
+ if(f<.42){const x=a*2-1;return set(o,x,.25+(b-.5)*.14,near(x)?0:.3,col(x),1)}
+ if(f<.6){const k=floor(a*7),x=SPECL[k]*2-1+G(c,d)*.002;return set(o,x,-.25+(b-.5)*.14,.75,col(x),1)}
+ if(f<.7)return blob(o,0,.62,.08,a,b,.55,8,1.2);
+ if(f<.74)return set(o,G(a,c)*.04,.5-b*.17,.12,0,1);
+ if(f<.82){const h=pow(c,1.3);return set(o,G(a,b)*.04*(1-h)+sin(T*6+d*20)*.008*h,-.75+h*.24,.55,h>.5?8:11,1)}
+ if(f<.92){const k=floor(a*7),x=SPECL[k]*2-1,y=-.18+b*.36;return set(o,x,y,sin(y*90)>0?.08:0,0,.8)}
+ return bg(a,b,c,d,o,.5)},
+leavitt(f,a,b,c,d,o){const sx=-.72,sy=.05,g=p=>p<.15?p/.15:1-(p-.15)/.85,ph=fr(T*.22),lum=g(ph);
+ if(f<.2)return blob(o,sx,sy,.035+.035*lum,a,b,.45+.5*lum,lum>.5?8:1,1.1);
+ if(f<.25){const t=a*TAU,r=.06+b*.2*lum;return set(o,sx+cos(t)*r,sy+sin(t)*r,.08*(1-b),1,1.2)}
+ if(f<.6){const xx=-.4+a*1.55,p=fr(ph-(xx+.4)*1.3);return set(o,xx,-.3+.48*g(p)+(b-.5)*.008,xx<-.37?1:.42,1,1)}
+ if(f<.66)return c<.5?seg(o,-.42,-.35,1.15,-.35,b,.13,0):seg(o,-.42,-.35,-.42,.25,b,.13,0);
+ if(f<.74)return set(o,.62+G(a,b)*.13,.66+G2(a,b)*.06,.12+.3*pow(c,6),0,.8);
+ return bg(a,b,c,d,o)},
+einstein(f,a,b,c,d,o){const tl=.5,depth=(x,z)=>-.32/sqrt(x*x+z*z+.09)+.32/1.4,P=(x,y,z,br,col)=>{const y1=y*cos(tl)+z*sin(tl),z1=z*cos(tl)-y*sin(tl),p=2.6/(2.6+z1);set(o,x*p,y1*p-.05,br*(.5+.5*p),col,1)};
+ if(f<.65){const k=floor(a*15),along=b*2.8-1.4,fix=-1.4+k*.2;return c<.5?P(along,depth(along,fix),fix,.28,6):P(fix,depth(fix,along),along,.28,6)}
+ if(f<.72){const y0=depth(0,0)+.12;return P(G(a,b)*.06,y0+G2(a,b)*.06,0,.95,8)}
+ if(f<.82){const x=b*2.6-1.3,y=.48-.22*exp(-x*x/.09);return set(o,x,y,.15+.55*pow(fr(b*3-T*.4),6),8,1)}
+ if(f<.86){const x=b*1.3,y=.48-.22*exp(-x*x/.09);return set(o,-x,.26+(b)*.1,sin(b*60)>0?.12:0,0,1)}
+ return bg(a,b,c,d,o,.6)},
+shapley(f,a,b,c,d,o){const sp=T*.03,tl=1.12,P=(x,y,z,br,col,s)=>{const x1=x*cos(sp)-z*sin(sp),z1=x*sin(sp)+z*cos(sp),y2=y*cos(tl)-z1*sin(tl);set(o,x1,y2*.9+.02,br,col,s)};
+ if(f<.48){const arm=c<.5?0:PI,r=pow(a,.7)*.88,t=arm+r*5.5+G(b,d)*.28;return P(cos(t)*r,G2(b,d)*.015,sin(t)*r,.18+.2*d,r<.3?1:(d>.8?2:0),1)}
+ if(f<.58)return P(G(a,b)*.1,G2(a,b)*.07,G(c,d)*.1,.42,1,1);
+ if(f<.78){const k=floor(a*24),th=H1(k,1)*TAU,z=H1(k,2)*2-1,rr=.45+.5*H1(k,3),q=sqrt(1-z*z);return P(q*cos(th)*rr+G(b,c)*.018,z*rr+G2(b,c)*.018,q*sin(th)*rr+G(c,d)*.018,.5,8,1)}
+ const st=PI*.8,sx=cos(st)*.56,sz=sin(st)*.56;
+ if(f<.8)return P(sx+G(a,b)*.008,0,sz+G2(a,b)*.008,1,2,1.4);
+ if(f<.86)return P(sx*(1-b),0,sz*(1-b),sin(b*70)>0?.25:0,0,1);
+ return bg(a,b,c,d,o,.6)},
+hubble(f,a,b,c,d,o){const ph=fr(T*.035),sc=.5+ph*.9,fade=sin(ph*PI);
+ if(f<.92){const k=floor(a*30),bx=k?(H1(k,1)*2-1)*AX*.85:0,by=k?(H1(k,2)*2-1)*AY*.85:0,gx=bx*(k?sc:1),gy=by*(k?sc:1),sz=k?.025+.045*H1(k,3):.11,rot=H1(k,4)*PI,inc=.3+.7*H1(k,5),spiral=H1(k,6)>.35,dist=sqrt(gx*gx+gy*gy),col=k===0?0:dist<.45?2:dist<.8?0:dist<1.15?1:4;
+  let x,y,br;if(spiral){const arm=b<.5?0:PI,r=pow(c,.8),t=arm+r*4.5+G(d,b)*.25;x=cos(t)*r*sz;y=sin(t)*r*sz*inc;br=.2+.4*(1-r)}else{x=G(c,d)*sz*.45;y=G2(c,d)*sz*.45*inc;br=.35}
+  return set(o,gx+x*cos(rot)-y*sin(rot),gy+x*sin(rot)+y*cos(rot),br*(k?fade:1),col,.9)}
+ return bg(a,b,c,d,o,.3)},
+cmb(f,a,b,c,d,o){const rx=Math.min(1.2,AX-.08),ry=rx/2;
+ if(f<.86){const t=a*TAU,r=sqrt(b),x=cos(t)*r*rx,y=sin(t)*r*ry,n=cmbN(x/rx*1.5,y/ry*.9);return set(o,x,y,.36,cmbC(n),1.15)}
+ if(f<.9){const t=a*TAU;return set(o,cos(t)*rx,sin(t)*ry,.22,0,1)}
+ return bg(a,b,c,d,o,.3)},
+pulsar(f,a,b,c,d,o){const w=T*2.2,al=.55,tl=.3,m=[sin(al)*cos(w),cos(al),sin(al)*sin(w)],P=(x,y,z,br,col,s)=>{const y1=y*cos(tl)-z*sin(tl);set(o,x,y1+.1,br,col,s)};
+ const u1=[cos(al)*cos(w),-sin(al),cos(al)*sin(w)],v1=[-sin(w),0,cos(w)];
+ if(f<.3){const sgn=c<.5?1:-1,s=b*1.05,sp=.035+.12*s,x=sgn*m[0]*s+G(a,d)*sp*.3,y=sgn*m[1]*s+G2(a,d)*sp*.3,z=sgn*m[2]*s;return P(x,y,z,.45*(1-s*.7),2,1)}
+ if(f<.6){const L=[.22,.36,.52][floor(c*3)],ph=floor(d*6)/6*TAU,th=.15+a*(PI-.3),r=L*sin(th)**2,cp=cos(ph),sph=sin(ph);
+  return P(r*(cos(th)*m[0]+sin(th)*(cp*u1[0]+sph*v1[0])),r*(cos(th)*m[1]+sin(th)*(cp*u1[1]+sph*v1[1])),r*(cos(th)*m[2]+sin(th)*(cp*u1[2]+sph*v1[2])),.22,6,1)}
+ if(f<.66)return blob(o,0,.1,.022,a,b,1,0,1.3);
+ if(f<.86){const x=a*2-1,tau=T-(1-x)*1.4,wv=fr((tau*2.2-PI/2)/TAU+.5)-.5,p=exp(-(wv*wv)/.0015);return set(o,x,-.82+.2*p,.45,2,.9)}
+ return bg(a,b,c,d,o)},
+rubin(f,a,b,c,d,o){const tl=.5;
+ if(f<.55){const r=pow(a,.8)*.88+.02,t0=b*TAU,t=t0+T*.05/(r+.12),pat=T*.03,arm=pow(abs(cos(t-pat-r*5)),6),br=.08+.35*arm*(1-r*.4);const x=cos(t)*r,y=sin(t)*r;return set(o,x,y*cos(tl),br,r<.25?1:(c>.8?2:0),1)}
+ if(f<.62)return set(o,G(a,b)*.09,G2(a,b)*.07,.4,1,1);
+ if(f<.9){const r=pow(a,.5)*1.15,t=b*TAU+T*.02;return set(o,cos(t)*r,sin(t)*r*.85,.07*(1-r*.5),10,1.7)}
+ return bg(a,b,c,d,o,.4)},
+paleblue(f,a,b,c,d,o){const al=-1.05,X0=[-.75,-.2,.32,.8],CL=[4,1,5,3];
+ if(f<.75){const k=floor(a*4),uu=(b*2-1)*AY*1.7,v=G(c,d)*(.06+.03*k),x=X0[k]+uu*cos(al)-v*sin(al),y=uu*sin(al)+v*cos(al);return set(o,x,y,(.13+.1*pow(d,3))*(.8+.2*sin(T+uu*3)),CL[k],1.25)}
+ const ex=X0[2]+.12*cos(al),ey=.12*sin(al);
+ if(f<.752)return blob(o,ex,ey,.003,a,b,1,2,.7);
+ if(f<.77)return ring(o,ex,ey,.07,a,b,.002,.06+.06*sin(T*.8),0);
+ return bg(a,b,c,d,o,.15)},
+exoplanet(f,a,b,c,d,o){const R=.3,sx=0,sy=.25,px=-1+fr(T*.06)*2,py=sy-.06,pr=.055,flux=x=>1-.16*Math.max(0,Math.min(1,(R+pr-abs(x))/(2*pr)));
+ if(f<.55){const t=a*TAU,r=sqrt(b)*R,x=sx+cos(t)*r,y=sy+sin(t)*r,inP=(x-px)**2+(y-py)**2<pr*pr;return set(o,x,y,inP?0:.22+.4*(1-r/R),c<.3?8:1,1)}
+ if(f<.6){const t=a*TAU,r=R+b*b*.18;return set(o,sx+cos(t)*r,sy+sin(t)*r,.08*(1-b),1,1.2)}
+ if(f<.63)return ring(o,px,py,pr,a,b,.004,abs(px)>R+pr?.25:.05,6);
+ if(f<.85){const x=a*2-1;return set(o,x,-.62+.22*flux(x),abs(x-px)<.02?.9:.28,abs(x-px)<.02?2:1,1)}
+ if(f<.88)return seg(o,-1,-.66,1,-.66,b,.1,0);
+ return bg(a,b,c,d,o)},
+deepfield(f,a,b,c,d,o){const z=1+.04*sin(T*.07);
+ if(f<.93){const k=floor(a*58),gx=(H1(k,1)*2-1)*AX*z,gy=(H1(k,2)*2-1)*AY*z,ty=H1(k,3),sz=.012+.07*pow(H1(k,4),2.2),rot=H1(k,5)*PI,inc=.3+.7*H1(k,6);let x,y,br,col;
+  if(ty<.35){x=G(b,c)*sz*.5;y=G2(b,c)*sz*.5*inc;br=.35;col=H1(k,7)>.5?1:11}else if(ty<.75){const arm=b<.5?0:PI,r=pow(c,.8),t=arm+r*4+G(d,b)*.3;x=cos(t)*r*sz;y=sin(t)*r*sz*inc;br=.18+.4*(1-r);col=r<.3?1:(H1(k,8)>.5?5:0)}else{x=G(b,c)*sz*.25;y=G2(b,c)*sz*.25;br=.4;col=H1(k,9)>.5?7:4}
+  return set(o,gx+x*cos(rot)-y*sin(rot),gy+x*sin(rot)+y*cos(rot),br,col,.85)}
+ if(f<.96){const k=floor(a*4),t=k*PI/2,s=b*.22;return set(o,-.55+cos(t)*s,.35+sin(t)*s,.5*(1-b),0,.8)}
+ return blob(o,-.55,.35,.01,a,b,1,0,1.2)},
+blackhole(f,a,b,c,d,o){
+ if(f<.45){const t=a*TAU,r=.32+G(b,c)*.028;return set(o,cos(t)*r,sin(t)*r,(.25+.5*(.5-.5*sin(t+.4)))*(.85+.15*sin(T*3+d*30)),c<.45?11:c<.8?4:8,1.1)}
+ if(f<.5)return ring(o,0,0,.285,a,b,.006,.4,8);
+ if(f<.85){const arm=c<.5?0:PI,r=.5+b*1.0,t=(9*r-T*1.2)/2+arm+G(a,d)*.04;return set(o,cos(t)*r,sin(t)*r,.22*(1-b*.7),2,1)}
+ return bg(a,b,c,d,o,.5)},
+jwst(f,a,b,c,d,o){const sw=-1.3+fr(T*.1)*2.6,hex=(cx,cy,s,a2,c2,d2)=>{const tri=floor(a2*6),t1=tri/6*TAU+PI/6,t2=t1+TAU/6;let p=c2,q=d2;if(p+q>1){p=1-p;q=1-q}return[cx+s*(p*cos(t1)+q*cos(t2)),cy+s*(p*sin(t1)+q*sin(t2))]};
+ if(f<.7){const k=floor(a*18),h=HEX[k],pt=hex(h[0],h[1],.148,b,c,d),sh=exp(-((pt[0]+pt[1]*.4-sw)**2)/.02);return set(o,pt[0],pt[1],.14+.5*sh,sh>.5?8:1,.9)}
+ if(f<.79){const k=floor(a*18),h=HEX[k],e=floor(b*6),t1=e/6*TAU+PI/6,t2=t1+TAU/6,s=c,r=.152;return set(o,h[0]+r*(cos(t1)*(1-s)+cos(t2)*s),h[1]+r*(sin(t1)*(1-s)+sin(t2)*s),.4,8,.9)}
+ if(f<.86){const k=floor(a*3),t=PI/2+k*TAU/3;return seg(o,cos(t)*.95,sin(t)*.95,0,0,b,.22,0)}
+ if(f<.87)return blob(o,0,0,.02,a,b,.8,1,1);
+ return bg(a,b,c,d,o,.5)},
+now(f,a,b,c,d,o){const R=.92,rot=T*.01;
+ if(f<.3){const t=a*TAU,r=R-b*b*.07,n=cmbN(cos(t)*2.2,sin(t)*2.2+b);return set(o,cos(t+rot)*r,sin(t+rot)*r,.36,cmbC(n),1.1)}
+ if(f<.8){const k=floor(a*49),gi=k%7,gj=floor(k/7),np=(i,j)=>{const q=Math.min(i,6)+Math.min(j,6)*7;return[(i-3)*.25+(H1(q,1)-.5)*.17,(j-3)*.25+(H1(q,2)-.5)*.17]},p1=np(gi,gj),p2=c<.5?np(gi+1,gj):np(gi,gj+1),s=b,x0=p1[0]+(p2[0]-p1[0])*s+G(c,d)*.012,y0=p1[1]+(p2[1]-p1[1])*s+G2(c,d)*.012,out=x0*x0+y0*y0>.72||(c<.5?gi:gj)===6,node=s<.07;
+  return set(o,x0*cos(rot)-y0*sin(rot),x0*sin(rot)+y0*cos(rot),out?0:node?.45:.14,node?1:(d>.85?2:0),node?1.1:.85)}
+ if(f<.81)return blob(o,0,0,.005,a,b,1,2,.9);
+ if(f<.84)return ring(o,0,0,.02+fr(T*.25)*.2,a,b,.004,.4*(1-fr(T*.25)),2);
+ if(f<.93){const t=a*TAU,r=R+.02+b*b*.3;return set(o,cos(t)*r,sin(t)*r,.08*(1-b),1,1.3)}
+ return bg(a,b,c,d,o,.15)}
+};
+
+/* ---------- layout ---------- */
+const hud=document.querySelector(".hud");
+function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+ if(W>=1100&&H>=760){const x0=W*.5,avail=H-100-90;tu=Math.min((W-x0)*.42,avail*.5);tcx=x0+(W-x0)/2;tcy=100+avail/2}
+ else{const top=W<600?96:110,bottom=Math.max(120,hud.offsetHeight-60),avail=Math.max(200,H-top-bottom);tu=Math.min(W*.44,avail*.5);tcx=W/2;tcy=top+avail/2}
+ if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
+function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
+
+
+/* ---------- frame ---------- */
+let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
+function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*(reduce?.3:1);since+=dt;
+ u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle="rgba(4,4,11,.34)";ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
+ for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
+  if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
+  const sz=base*PS[i]*(1+PB[i]*.6);ctx.globalAlpha=Math.min(1,PB[i]);ctx.drawImage(SPR[PC[i]],cx+PX[i]*u-sz,cy-PY[i]*u-sz,sz*2,sz*2)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- text, controls ---------- */
+const $=id=>document.getElementById(id),read=$("read"),rng=$("t");
+const CHIP={myth:"Myth",model:"Model",observed:"Observed",measured:"Measured"};
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+$("ticks").innerHTML=ERAS.map(e=>`<i data-i="${e[0]}" style="left:calc(${e[0]/31*100}% + ${9-e[0]/31*18}px)">${esc(TICK[ERAS.indexOf(e)])}</i>`).join("");
+const hudObs=new ResizeObserver(layout);hudObs.observe(hud);addEventListener("resize",layout);layout();if(document.fonts)document.fonts.ready.then(fitTicks);
+$("castList").innerHTML=ERAS.map((e,j)=>{const end=j+1<ERAS.length?ERAS[j+1][0]:S.length;let h=`<h3>${esc(e[1])}</h3>`;for(let i=e[0];i<end;i++){const s=S[i];h+=`<a href="#${s.id}" data-i="${i}"><span class="y">${esc(s.y)}</span><span class="t">${esc(s.t)}</span><span class="w">${esc(s.who.split(/[;.]/)[0])}</span></a>`}return h}).join("");
+let swapT=0;
+function show(i){const s=S[i];
+ $("title").textContent=s.t;const ch=$("chip");ch.textContent=CHIP[s.chip];ch.className="chip "+s.chip;
+ $("meta").innerHTML=`<span>${esc(s.y)}</span><span>${esc(META[i])}</span>`;
+ $("note").textContent=s.note;$("who").textContent=s.who;$("inst").textContent=s.inst;$("shift").textContent=s.shift;$("drawn").textContent=s.drawn;
+ $("yr").textContent=s.y;$("ctr").innerHTML=`<span class="k">The centre: </span>${esc(s.ctr)}`;$("sz").innerHTML=`<span class="k">The known universe: </span>${esc(s.sz)}`;
+ $("count").textContent=(i+1)+" / "+S.length;
+ const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
+ document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
+ document.title="Astronomy Through the Ages — "+s.t}
+function go(i,fromHash){i=Math.max(0,Math.min(S.length-1,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+ if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
+ chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
+rng.addEventListener("input",()=>go(+rng.value));
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("ticks").addEventListener("click",e=>{const t=e.target.closest("i");if(t)go(+t.dataset.i)});
+let playing=false,playClock=0;const PLAY=reduce?30:19;
+function setPlay(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>{setPlay(!playing);if(playing&&cur===S.length-1)go(0)};
+setInterval(()=>{if(!playing)return;playClock+=.25;if(playClock>=PLAY){playClock=0;if(cur<S.length-1)go(cur+1);else setPlay(false)}},250);
+$("info").onclick=()=>{const on=read.classList.toggle("open");$("info").setAttribute("aria-pressed",on)};
+const cast=$("cast");function setCast(on){cast.classList.toggle("open",on);$("castBtn").setAttribute("aria-expanded",on)}
+$("castBtn").onclick=()=>setCast(!cast.classList.contains("open"));$("castX").onclick=()=>setCast(false);
+cast.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();go(+a.dataset.i);if(innerWidth<700)setCast(false)});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key.startsWith("Arrow"))return;
+ if(e.key==="ArrowRight"){go(cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault()}
+ else if(e.key===" "&&e.target.tagName!=="BUTTON"){$("play").click();e.preventDefault()}else if(e.key==="m"||e.key==="M")$("snd").click();else if(e.key==="Escape")setCast(false)});
+function fromHash(){const id=location.hash.slice(1),i=S.findIndex(s=>s.id===id);if(i>=0)go(i,true)}
+addEventListener("hashchange",fromHash);
+
+/* ---------- sound: a slow drone that shifts with each age ---------- */
+let ac=null,master=null,oscs=[],sndOn=false;const ROOT=[55,61.875,68.75,82.5,91.67];
+function rootOf(i){return ROOT[i%5]*(i>=20?1.5:i>=11?1.25:1)}
+function tune(){if(!ac)return;const r=rootOf(cur);oscs.forEach(([o,m])=>o.frequency.setTargetAtTime(r*m,ac.currentTime,1.2))}
+function chime(){tune();if(!ac||!sndOn)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=rootOf(cur)*8;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.05,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+3.5);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+3.6)}catch(e){}}
+$("snd").onclick=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=650;fl.Q.value=.6;fl.connect(master);master.connect(ac.destination);
+  [[1,.26,"sine"],[1.5,.1,"triangle"],[2,.08,"sine"],[2.997,.04,"triangle"]].forEach(([m,v,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;g.gain.value=v;o.connect(g);g.connect(fl);o.start();oscs.push([o,m])});
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.06;lg.gain.value=280;l.connect(lg);lg.connect(fl.frequency);l.start();tune()}
+ sndOn=!sndOn;if(sndOn)ac.resume();master.gain.setTargetAtTime(sndOn?.16:0,ac.currentTime,sndOn?1.2:.3);$("snd").setAttribute("aria-pressed",sndOn)}catch(e){$("snd").textContent="No sound"}};
+
+const start=S.findIndex(s=>s.id===location.hash.slice(1));
+go(start>=0?start:0,true);
+if(!reduce&&start<0)setTimeout(()=>{if(cur===0&&!playing)setPlay(true)},2500);
+}
+</script>
+</body>
+</html>

@@ -14,3 +14,7 @@ It is a single static page with no build step: open `index.html` in a browser, o
 - **← / →** keys to step, **space** to play or pause, **M** for sound
 - **Cast** lists every figure and instrument
 - Each stage has its own link, e.g. `#galileo`, `#paleblue`, `#now`
+
+## Licence
+
+The code is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE); commercial use needs a licence from the copyright holder (open an issue to ask). Everything else (text, data, documentation, images and the name) is all rights reserved. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) says exactly which files are which.
